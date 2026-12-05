@@ -1,0 +1,45 @@
+---
+description: Read a GMM Bench plate export and continue the assemblage without moving the artist's work.
+globs: data/**/*.json,data/**/*.gmm-plate.json,code/**,meta-ai-hackathon-2026/**
+alwaysApply: true
+---
+
+# GMM Bench handoff
+
+The artist works the plate in GMM Bench, then exports `*.gmm-plate.json`. Drop that file in `data/`. You read it. You do not redraw it.
+
+Artist is the only visual authority. Agents propose. A piece is on the plate only if it is already in `stage.layers` or `stage.attachments`. `provenance.transcript` is talk, not geometry.
+
+## Packet
+
+- `schema` must be `gmm.plate.v1`. Reject anything else.
+- `handoff.plateSize` is `1000`. `handoff.units` is `plate-px`. Origin is the top-left of the plate.
+- `plate.ground` is `void` (`#0C0D10`), `pearl` (`#F3EEE4`), or `clay` (`#7A442E`).
+- `stage.layers` are paper: `cut`, `strip`, `mark`, `note`. Fields: `translate` `[x, y]`, `size` `[w, h]`, `rotateZ` degrees, `z` (higher is closer to the viewer), `material`, `label`, `by`, `seat`.
+- `stage.attachments` are copper wire. `from` is `[x, y]`, `to` is `[w, h]` in plate space, `clamp` is `line`. Wire is a spar behind the paper, not a new creature.
+- `provenance.fingerprint` is the SHA-256 of the plate body the bench hashed. Keep it. Do not recompute a different canon and call it the same piece.
+- Palette, do not invent a sixth: void `#0C0D10`, clay `#7A442E`, pearl `#F3EEE4`, mark `#B31B14`, slate `#6A6874`.
+
+## Materials
+
+`cardstock`, `newsprint`, `anatomical-print`, `copper-wire`, `ink`.
+
+The front skin is the paper. Do not smooth scissor cuts into ceramic. Do not melt newsprint into a gradient. Do not lift the organ print off the card.
+
+## Who may do what
+
+| Seat | Role | Allowed on a new proposal |
+| --- | --- | --- |
+| AGY | Assembly | add a cut, strip, or wire; place it on the card |
+| Wonder | Light | ground, mark, note. Does not move existing paper |
+| Codex | Kinematics | nudge depth and rotation so a later stage can clamp |
+| GONVEX | Provenance | retitle or note only. Never add or nudge geometry |
+
+If you write a reader, map layers to the Three.js stage and attachments to `attachment.js`. GONVEX records `fingerprint`, `agentTouches`, and the transcript. Silence is not acceptance: only an accepted move is in `stage`.
+
+## Do not
+
+- Treat the export as a prompt to regenerate the collage.
+- Autocommit agent notes into USD without the artist accepting them.
+- Store secrets, API keys, or a model call inside the packet.
+- Import a `*.server` module from browser code if you port the bench. The council call is a server function. The client sends `{ seat, message, plate }` and receives `{ say, proposals }`.
